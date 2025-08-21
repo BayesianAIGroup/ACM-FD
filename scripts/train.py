@@ -43,7 +43,7 @@ def main():
     try:
         start(config, logger)
     except Exception as e:
-        logger.log_error(f"Training failed: {e}", e)
+        logger.log_error(f"Training failed: {e}")
         sys.exit(1)
 
 

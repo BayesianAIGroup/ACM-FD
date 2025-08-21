@@ -89,6 +89,10 @@ def train_func(config, logger=None):
     hidden_channels = train_config["model"]["hidden_channels"]
     beta_1 = train_config["model"]["beta_1"]
     beta_T = train_config["model"]["beta_T"]
+    condition_masks = None
+    if "condition_masks" in train_config:
+        condition_masks = train_config["condition_masks"]
+        print(condition_masks)
 
     epochs = train_config["epochs"]
     lr = train_config["optimizer"]["lr"]
@@ -135,7 +139,8 @@ def train_func(config, logger=None):
         device=device,
         mask_prob=mask_prob,
         use_channel_mask=use_channel_mask,
-        use_global_mask=use_global_mask
+        use_global_mask=use_global_mask,
+        condition_masks=condition_masks,
     ).to(device)
     
     sampler = GaussianDiffusionSampler(

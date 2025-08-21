@@ -94,6 +94,7 @@ training:
 - `mask_prob`: Masking probability
 - `use_channel_mask`: Enable channel masking
 - `use_global_mask`: Enable global masking
+- `condition_masks`: (Optional) Manually set up the conditioned functions
 
 ### Evaluation Parameters
 - `prediction_tasks`: List of source indices to predict
@@ -116,7 +117,7 @@ The current configurations expect datasets at these paths:
 
 ### Downloading Datasets
 
-You can download the datasets used in the paper from **[datasets](https://uofu.box.com/s/t5og56u1vbz5u3c06yx7hkeiedzzh5r4).**
+You can download the datasets used in the paper from **[datasets](https://drive.google.com/drive/folders/1j-CVHLBBW4VgzdCAed_LFHcLzEF2V1ez?usp=sharing).**
 
 
 ## Logging and Outputs

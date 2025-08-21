@@ -1,6 +1,6 @@
 training:
   dataset: "darcy"
-  data_path: "/home/data/darcysmooth_grid_64.pkl" 
+  data_path: "/home/data/darcy_64.pkl" 
   
   model:
     n_modes: 18

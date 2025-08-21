@@ -84,7 +84,7 @@ def extract(v, t, x_shape):
 
 
 class GaussianDiffusionTrainer(nn.Module):
-    def __init__(self, model, beta_1, beta_T, T, use_gp, ls, num_sources, H=64, W=64, device="cuda", mask_prob=0.5, use_channel_mask=True, use_global_mask=True):
+    def __init__(self, model, beta_1, beta_T, T, use_gp, ls, num_sources, H=64, W=64, device="cuda", mask_prob=0.5, use_channel_mask=True, use_global_mask=True, condition_masks=None):
         super().__init__()
 
         self.num_sources = num_sources
@@ -96,6 +96,7 @@ class GaussianDiffusionTrainer(nn.Module):
         self.mask_prob = mask_prob
         self.use_channel_mask = use_channel_mask
         self.use_global_mask = use_global_mask
+        self.condition_masks = condition_masks
         self.register_buffer("betas", torch.linspace(beta_1, beta_T, T).double())
         alphas = 1.0 - self.betas
         alphas_bar = torch.cumprod(alphas, dim=0)
@@ -160,7 +161,26 @@ class GaussianDiffusionTrainer(nn.Module):
             x_t_global[mask_expanded.bool()] = x_0[mask_expanded.bool()]
 
             loss += F.mse_loss(self.model(x_t_global, t_global), noise_global, reduction="none")
-        
+        if self.condition_masks:
+            condition_masks = torch.tensor(self.condition_masks,device="cuda")
+            num_functions = x_0.shape[1]
+            choices = torch.zeros(condition_masks.size(0), num_functions, dtype=torch.float32, device="cuda")
+            choices.scatter_(1, condition_masks, 1.0)
+            print(choices)
+            N = x_0.shape[0]
+            sampled_items = torch.randint(0, choices.size(0), (N,), device=x_0.device)
+            t_condition = torch.randint(self.T, size=(x_0.shape[0],), device=x_0.device)
+            mask_condition = choices[sampled_items]
+            mask_condition = mask_condition.unsqueeze(-1).unsqueeze(-1).expand(-1, -1, x_0.shape[-2], x_0.shape[-1])
+            noise_condition = self.sample_noise(x_0)
+            x_t_condition = (
+                extract(self.sqrt_alphas_bar, t_condition, x_0.shape) * x_0
+                + extract(self.sqrt_one_minus_alphas_bar, t_condition, x_0.shape) * noise_condition
+            )
+            noise_condition = noise_condition * (1.0 - mask_condition)
+            x_t_condition[mask_condition.bool()] = x_0[mask_condition.bool()]
+            loss +=  F.mse_loss(self.model(x_t_condition, t_condition), noise_condition,reduction="none")
+            
         return loss
 
 class GaussianDiffusionSampler(nn.Module):

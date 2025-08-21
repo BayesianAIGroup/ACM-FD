@@ -1,0 +1,57 @@
+training:
+  dataset: "tf"
+  data_path: "/home/data/tf_64.pkl" 
+  
+  model:
+    n_modes: 16
+    n_layers: 5
+    hidden_channels: 256
+    beta_1: 1.0e-4
+    beta_T: 0.028
+  
+  # Training parameters
+  epochs: 50000
+  batchsize: 16
+  grad_clip: 100.0
+  eval_start_epoch: 6000  # Start evaluation from this epoch
+  eval_interval: 1000  # Evaluate every N epochs
+  
+  # GP parameters
+  use_gp: True
+  ls: 0.0001
+  
+  # Grid dimensions
+  H: 64
+  W: 64
+  
+  # Loss parameters
+  mask_prob: 0.5
+  use_channel_mask: True
+  use_global_mask: False
+  
+  # Optimization parameters
+  optimizer:
+    lr: 1.0e-4
+  
+  # Output paths
+  save_dir: "/home/results"
+
+  condition_masks:
+    - [0,6]
+    - [0,5]
+
+evaluation:
+  # Prediction tasks - list of source indices to predict
+  prediction_tasks:
+    - [1,2,3,4,5]  
+    - [1,2,3,4,6]
+
+# Logging configuration
+logging:
+  log_file: "training.log"
+  log_level: "DEBUG"  # Options: "DEBUG", "INFO"
+
+
+
+
+  
